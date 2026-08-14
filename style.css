@@ -801,4 +801,491 @@ body.dark #assistantLoader {
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
 }
 
+/* ==========================================================================
+   Modern Payment Confirmation Animation Styles (Razorpay Style)
+   High-Speed 3D Coin Spin, Accelerated Blue Waves & Right-to-Left Particle Flow
+   ========================================================================== */
+
+:root {
+  /* Gold Palette */
+  --gold-outer-rim: #F5B800;
+  --gold-surface-light: #FFD726;
+  --gold-surface-shadow: #E59D00;
+  --gold-inner-ring: #E6A100;
+  --gold-side-edge: #D69000;
+  
+  /* Blue Wave Palette */
+  --blue-top-band: #7FB5FF;
+  --blue-mid-band: #D0E4FF;
+  --blue-bottom-band: #0052FF;
+  --blue-dash-bg: #D9E7FF;
+
+  /* Green Success Badge */
+  --green-lime-outer: #3BE519;
+  --green-emerald-inner: #00C853;
+  --green-highlight: #73F05A;
+}
+
+.payment-card-anim {
+  position: relative;
+  width: 100%;
+  min-height: 380px;
+  background: #F8F8FC;
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  padding: 28px 20px 20px 20px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+  margin-top: 10px;
+}
+
+body.dark .payment-card-anim {
+  background: #0f172a;
+  color: #f8fafc;
+}
+
+/* Background Floating Dashes */
+.bg-decor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.dash {
+  position: absolute;
+  background-color: var(--blue-dash-bg);
+  border-radius: 3px;
+  opacity: 0.55;
+  animation: dashPulse 2.5s ease-in-out infinite alternate;
+}
+
+.dash-row-1-left  { top: 25%; left: 8%; width: 42px; height: 6px; }
+.dash-row-1-right { top: 25%; left: 75%; width: 34px; height: 6px; }
+
+.dash-row-2-left  { top: 40%; left: 15%; width: 38px; height: 6px; }
+.dash-row-2-mid   { top: 40%; left: 50%; width: 24px; height: 6px; }
+.dash-row-2-right { top: 40%; left: 80%; width: 52px; height: 6px; }
+
+.dash-row-3-left  { top: 65%; left: 10%; width: 58px; height: 6px; }
+.dash-row-3-right { top: 65%; left: 78%; width: 36px; height: 6px; }
+
+.dash-row-4-left  { top: 80%; left: 25%; width: 44px; height: 6px; }
+.dash-row-4-right { top: 80%; left: 85%; width: 32px; height: 6px; }
+
+@keyframes dashPulse {
+  0% { opacity: 0.4; transform: translateX(0); }
+  50% { opacity: 0.8; }
+  100% { opacity: 0.45; transform: translateX(8px); }
+}
+
+/* Typography & Headers inside Animation */
+.payment-card-anim .text-container {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 70px;
+}
+
+.payment-card-anim .main-heading {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #1E293B;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  margin: 0;
+}
+
+body.dark .payment-card-anim .main-heading {
+  color: #f8fafc;
+}
+
+.payment-card-anim .sub-heading {
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: #64748B;
+  margin-top: 6px;
+  line-height: 1.4;
+}
+
+body.dark .payment-card-anim .sub-heading {
+  color: #94a3b8;
+}
+
+.payment-card-anim .text-container.state-success {
+  flex-direction: column-reverse;
+}
+
+.payment-card-anim .text-container.state-success .sub-heading {
+  margin-top: 0;
+  margin-bottom: 6px;
+  font-size: 0.88rem;
+  color: #64748B;
+}
+
+.payment-card-anim .text-container.state-success .main-heading {
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: #0F172A;
+}
+
+body.dark .payment-card-anim .text-container.state-success .main-heading {
+  color: #38bdf8;
+}
+
+/* Animation Stage */
+.payment-card-anim .stage-container {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 200px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* Fast-Flowing Blue Wave SVG */
+.blue-waves-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.blue-waves-svg.active {
+  opacity: 1;
+}
+
+.blue-waves-svg.animating .wave-top {
+  animation: waveFastPulseTop 0.65s ease-in-out infinite alternate;
+}
+
+.blue-waves-svg.animating .wave-mid {
+  animation: waveFastPulseMid 0.55s ease-in-out infinite alternate;
+}
+
+.blue-waves-svg.animating .wave-deep {
+  animation: waveFastPulseDeep 0.45s ease-in-out infinite alternate;
+}
+
+@keyframes waveFastPulseTop {
+  0% { transform: translateY(0) scaleY(1); }
+  100% { transform: translateY(-6px) scaleY(1.08); }
+}
+
+@keyframes waveFastPulseMid {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(5px); }
+}
+
+@keyframes waveFastPulseDeep {
+  0% { transform: translateY(0) scaleY(1); }
+  100% { transform: translateY(-5px) scaleY(1.12); }
+}
+
+/* Grey Speed Particles Moving Right to Left Across/Past the Coin */
+.grey-particle {
+  opacity: 0;
+}
+
+.blue-waves-svg.animating .grey-particle {
+  animation: greyParticleStreamRightToLeft 0.75s linear infinite;
+}
+
+.blue-waves-svg.animating .p1 { animation-delay: 0s; }
+.blue-waves-svg.animating .p2 { animation-delay: 0.12s; }
+.blue-waves-svg.animating .p3 { animation-delay: 0.24s; }
+.blue-waves-svg.animating .p4 { animation-delay: 0.36s; }
+.blue-waves-svg.animating .p5 { animation-delay: 0.48s; }
+.blue-waves-svg.animating .p6 { animation-delay: 0.6s; }
+
+@keyframes greyParticleStreamRightToLeft {
+  0% {
+    transform: translateX(60px);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.95;
+  }
+  85% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateX(-320px);
+    opacity: 0;
+  }
+}
+
+/* Gold Coin Stage & High-Speed 3D Spinning Coin */
+.gold-coin-stage {
+  position: relative;
+  width: 100px;
+  height: 100px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2;
+  perspective: 900px;
+  transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
+}
+
+.gold-coin-stage.shift-right {
+  transform: translateX(35px);
+}
+
+.gold-coin-stage.fade-out {
+  opacity: 0;
+  transform: scale(0.6) rotateY(180deg);
+}
+
+/* Initial Thin Circle + Bar */
+.gold-initial {
+  position: absolute;
+  width: 76px;
+  height: 76px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: all 0.4s ease;
+}
+
+.thin-circle {
+  position: absolute;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(245, 184, 0, 0.4);
+}
+
+.vertical-bar {
+  position: absolute;
+  width: 20px;
+  height: 48px;
+  background: linear-gradient(180deg, #FFD726 0%, #F5B800 100%);
+  border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(214, 144, 0, 0.3);
+}
+
+/* Dual-Faced Fast Spinning 3D Gold Disc */
+.gold-disc-3d {
+  position: absolute;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  transform-style: preserve-3d;
+  opacity: 0;
+  transform: scale(0.2) rotateY(90deg);
+  transition: opacity 0.4s ease, transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.gold-disc-3d.visible {
+  opacity: 1;
+  transform: scale(1) rotateY(0deg);
+}
+
+/* High-Speed 3D Y-Axis Rotation Spin (0.7s per revolution) */
+.gold-disc-3d.spinning {
+  animation: coinSpinFullFast3D 0.7s linear infinite !important;
+}
+
+@keyframes coinSpinFullFast3D {
+  0% {
+    transform: rotateY(0deg) scale(1);
+  }
+  50% {
+    transform: rotateY(180deg) scale(1.04);
+  }
+  100% {
+    transform: rotateY(360deg) scale(1);
+  }
+}
+
+.coin-face {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--gold-outer-rim);
+  box-shadow: inset 0 0 0 3px var(--gold-outer-rim), 0 8px 18px rgba(214, 144, 0, 0.25);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  backface-visibility: visible;
+}
+
+.coin-front {
+  transform: translateZ(4px);
+}
+
+.coin-back {
+  transform: translateZ(-4px) rotateY(180deg);
+}
+
+.coin-outer-rim {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 4px solid var(--gold-outer-rim);
+}
+
+.coin-inner-disc {
+  position: relative;
+  width: 82%;
+  height: 82%;
+  border-radius: 50%;
+  background-color: var(--gold-surface-light);
+  overflow: hidden;
+}
+
+.coin-diagonal-shadow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, transparent 0%, transparent 50%, var(--gold-surface-shadow) 50%, var(--gold-surface-shadow) 100%);
+  opacity: 0.85;
+}
+
+.coin-inner-ring {
+  position: absolute;
+  top: 6%;
+  left: 6%;
+  width: 88%;
+  height: 88%;
+  border-radius: 50%;
+  border: 2px solid var(--gold-inner-ring);
+  opacity: 0.7;
+}
+
+.coin-thick-edge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 8px solid var(--gold-side-edge);
+  transform: translateZ(0);
+  pointer-events: none;
+}
+
+/* Green Success Badge */
+.success-stage {
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 3;
+  opacity: 0;
+  transform: scale(0.3);
+  pointer-events: none;
+  transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.success-stage.visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.green-success-badge {
+  position: relative;
+  width: 86px;
+  height: 86px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.lime-outer-ring {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: conic-gradient(from 45deg, var(--green-lime-outer), var(--green-highlight), var(--green-lime-outer));
+  box-shadow: 0 6px 18px rgba(59, 229, 25, 0.3);
+}
+
+.emerald-inner-disc {
+  position: relative;
+  width: 78%;
+  height: 78%;
+  border-radius: 50%;
+  background-color: var(--green-emerald-inner);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.4);
+}
+
+.checkmark-svg {
+  width: 40px;
+  height: 40px;
+}
+
+.checkmark-path {
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  transition: stroke-dashoffset 0.5s ease-in-out;
+}
+
+.success-stage.animate-check .checkmark-path {
+  animation: drawCheck 0.5s cubic-bezier(0.65, 0, 0.45, 1) 0.1s forwards;
+}
+
+@keyframes drawCheck {
+  0% { stroke-dashoffset: 40; }
+  100% { stroke-dashoffset: 0; }
+}
+
+/* Razorpay Footer inside card */
+.razorpay-footer {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  color: #64748B;
+  user-select: none;
+  margin-top: 10px;
+}
+
+.secured-text {
+  font-weight: 400;
+  color: #64748B;
+}
+
+body.dark .secured-text {
+  color: #94a3b8;
+}
+
+.razorpay-logo {
+  display: flex;
+  align-items: center;
+}
+
+
 

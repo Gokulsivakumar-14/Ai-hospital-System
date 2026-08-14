@@ -235,6 +235,160 @@ async function addDoctor() {
   }
 }
 
+/* ---------- BILLING ANIMATION CONTROLLER ---------- */
+class PaymentAnimationController {
+  constructor() {
+    this.container = document.getElementById('payment-card-anim');
+    this.textContainer = document.getElementById('text-container');
+    this.mainHeading = document.getElementById('main-heading');
+    this.subHeading = document.getElementById('sub-heading');
+
+    this.blueWavesSvg = document.getElementById('blue-waves-svg');
+    
+    this.goldCoinStage = document.getElementById('gold-coin-stage');
+    this.goldInitial = document.getElementById('gold-initial');
+    this.goldDisc3D = document.getElementById('gold-disc-3d');
+
+    this.successStage = document.getElementById('success-stage');
+
+    this.timers = [];
+    this.countdownInterval = null;
+    this.isProcessing = false;
+  }
+
+  schedule(fn, delayMs) {
+    const id = setTimeout(() => {
+      fn();
+      this.timers = this.timers.filter(t => t !== id);
+    }, delayMs);
+    this.timers.push(id);
+    return id;
+  }
+
+  reset() {
+    this.timers.forEach(id => clearTimeout(id));
+    this.timers = [];
+
+    if (this.countdownInterval) {
+      clearInterval(this.countdownInterval);
+      this.countdownInterval = null;
+    }
+
+    this.isProcessing = false;
+
+    if (!this.textContainer) return;
+
+    // Reset Text Container
+    this.textContainer.classList.remove('state-success');
+    if (this.mainHeading) this.mainHeading.textContent = "Confirming Payment";
+    if (this.subHeading) this.subHeading.textContent = "This will only take a few seconds.";
+
+    // Reset Waves SVG
+    if (this.blueWavesSvg) this.blueWavesSvg.classList.remove('active', 'animating');
+
+    // Reset Gold Coin Stage
+    if (this.goldCoinStage) this.goldCoinStage.classList.remove('shift-right', 'fade-out');
+    if (this.goldInitial) {
+      this.goldInitial.style.opacity = '1';
+      this.goldInitial.style.transform = 'scale(1)';
+    }
+    if (this.goldDisc3D) this.goldDisc3D.classList.remove('visible', 'spinning');
+
+    // Reset Success Stage
+    if (this.successStage) this.successStage.classList.remove('visible', 'animate-check');
+  }
+
+  start(onComplete) {
+    this.reset();
+    this.isProcessing = true;
+    if (this.container) this.container.style.display = 'flex';
+
+    // 0.00s: Show Initial Screen
+    this.showConfirmation();
+
+    // 0.30s - 1.20s: Animate Gold Coin
+    this.schedule(() => this.animateGoldCircle(), 300);
+
+    // 1.20s - 1.60s: Blue Wave Entry
+    this.schedule(() => this.animateBlueWaves(), 1200);
+
+    // 3.30s - 3.70s: End Waves & Fade Coin
+    this.schedule(() => {
+      if (this.blueWavesSvg) {
+        this.blueWavesSvg.classList.remove('animating');
+        this.blueWavesSvg.classList.remove('active');
+      }
+      if (this.goldCoinStage) {
+        this.goldCoinStage.classList.add('fade-out');
+      }
+    }, 3300);
+
+    // 3.70s - 4.00s: Transition Text to Success Order
+    this.schedule(() => this.showSuccess(), 3700);
+
+    // 4.00s - 4.40s: Display Green Badge & Animate Checkmark
+    this.schedule(() => this.animateCheckmark(), 4000);
+
+    // 4.60s: Complete & Callback
+    this.schedule(() => {
+      this.isProcessing = false;
+      if (onComplete) onComplete();
+    }, 4600);
+  }
+
+  showConfirmation() {
+    if (this.textContainer) this.textContainer.classList.remove('state-success');
+    if (this.mainHeading) this.mainHeading.textContent = "Confirming Payment";
+    if (this.subHeading) this.subHeading.textContent = "This will only take a few seconds.";
+  }
+
+  animateGoldCircle() {
+    if (this.goldInitial) {
+      this.goldInitial.style.opacity = '0';
+      this.goldInitial.style.transform = 'scale(0.5)';
+    }
+
+    if (this.goldDisc3D) {
+      this.goldDisc3D.classList.add('visible');
+      this.schedule(() => {
+        if (this.goldDisc3D) this.goldDisc3D.classList.add('spinning');
+      }, 400);
+    }
+  }
+
+  animateBlueWaves() {
+    if (this.goldCoinStage) this.goldCoinStage.classList.add('shift-right');
+    if (this.blueWavesSvg) {
+      this.blueWavesSvg.classList.add('active');
+      this.schedule(() => {
+        if (this.blueWavesSvg) this.blueWavesSvg.classList.add('animating');
+      }, 100);
+    }
+  }
+
+  showSuccess() {
+    if (this.textContainer) this.textContainer.classList.add('state-success');
+    if (this.subHeading) this.subHeading.textContent = "Processing complete";
+    if (this.mainHeading) this.mainHeading.textContent = "Payment Successful";
+  }
+
+  animateCheckmark() {
+    if (this.successStage) {
+      this.successStage.classList.add('visible');
+      this.schedule(() => {
+        if (this.successStage) this.successStage.classList.add('animate-check');
+      }, 100);
+    }
+  }
+
+  hide() {
+    if (this.container) this.container.style.display = 'none';
+    this.reset();
+  }
+}
+
+let billingAnimController = null;
+
 /* ---------- BILLING ---------- */
 async function generateBill() {
   let id = parseInt(billId.value);
@@ -250,34 +404,55 @@ async function generateBill() {
 
   let total = p.days * rate * 1.05;
 
-  try {
-    const res = await fetch(API_BASE + "/api/billing", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        patient_id: id,
-        amount: total,
-        payment_mode: mode
-      })
-    });
-    const data = await res.json();
-    if (data.success) {
+  const formGroup = document.getElementById("billingFormGroup");
+  const animContainer = document.getElementById("payment-card-anim");
+
+  // Hide form inside billing card, show animation container
+  if (formGroup) formGroup.style.display = "none";
+  if (!billingAnimController) {
+    billingAnimController = new PaymentAnimationController();
+  }
+
+  billOutput.innerHTML = "";
+
+  // Start API call in background while animation plays
+  let apiPromise = fetch(API_BASE + "/api/billing", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      patient_id: id,
+      amount: total,
+      payment_mode: mode
+    })
+  }).then(res => res.json()).catch(err => ({ success: false, error: err.message }));
+
+  billingAnimController.start(async () => {
+    const data = await apiPromise;
+
+    if (data && data.success) {
       lastBill = data.bill;
       billOutput.innerHTML = `
-        <b>✅ Payment Successful</b><br>
-        Patient: ${p.name}<br>
-        Mode: ${mode}<br>
-        Total: Rs. ${total.toFixed(2)}
+        <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid #10b981; border-radius: 12px; padding: 16px; margin-top: 10px;">
+          <b style="color: #10b981; font-size: 1.1em;">✅ Payment Successful</b><br><br>
+          <b>Invoice No:</b> ${data.bill ? data.bill.invoice_no : 'N/A'}<br>
+          <b>Patient Name:</b> ${p.name}<br>
+          <b>Payment Mode:</b> ${mode}<br>
+          <b>Total Amount:</b> ₹${total.toFixed(2)}
+        </div>
       `;
       billId.value = billRate.value = "";
+      paymentMode.value = "";
       await fetchAllData();
     } else {
-      await showAlert("Billing failed: " + data.error);
+      await showAlert("Billing failed: " + (data ? data.error : "Unknown error"));
     }
-  } catch (err) {
-    console.error(err);
-    await showAlert("Billing failed");
-  }
+
+    // Hide animation and restore form controls
+    setTimeout(() => {
+      if (billingAnimController) billingAnimController.hide();
+      if (formGroup) formGroup.style.display = "block";
+    }, 1500);
+  });
 }
 
 /* ---------- RENDER ---------- */
